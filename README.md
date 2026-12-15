@@ -16,6 +16,8 @@ Open `PUBLIC_URL` and sign in. Compose listens only on loopback by default. For 
 
 Enter a destination, optionally choose a key, then press Enter or the arrow. Advanced options include UTM parameters, tags, targeting rules (first match wins), a social preview, expiry fallback and 301/302 redirects. Destination query parameters win over incoming ones. Use the history to copy, edit, disable, delete, download SVG/PNG QR codes or view analytics.
 
+For `https://a.pop.tg/` instead of `https://pop.tg/a`, select **Subdomain** on the main page. Enter the destination and `a`, then press Enter or the arrow. Use the edit button beside a saved subdomain to change its root redirect. [DNS and HTTPS](#domains) must also be set up for the hostname.
+
 **Load** imports CSV. **Dump** exports links as CSV, not a full backup. For a full backup stop the app and copy the `/data` volume, including SQLite sidecar files. Protect backups like secrets. `docker compose down` keeps the volume; `down -v` deletes it.
 
 ## OpenID Connect

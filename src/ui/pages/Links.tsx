@@ -1,92 +1,15 @@
-import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { Domain, LinkItem } from "../../shared/api";
 import { api, errorMessage } from "../lib/api";
 import { Link } from "../lib/router";
-import { compact, copyText, fullDate, num, relTime, shortDisplay } from "../lib/format";
+import { compact, fullDate, num, relTime, shortDisplay } from "../lib/format";
 import { Icon } from "../components/Icon";
 import { ImportExport } from "../components/ImportExport";
 import { LinkBadges } from "../components/LinkBadges";
 import { LinkForm } from "../components/LinkForm";
-import { Panel } from "../components/Panel";
 import { QrModal } from "../components/QrModal";
+import { Shortener } from "../components/Shortener";
 import { Confirm, CopyButton, Menu, Spinner, toast, useAsync } from "../components/ui";
-
-function Shortener({ domains, onCreated, children }: {
-  domains: Domain[];
-  onCreated: (link: LinkItem) => void;
-  children: ComponentChildren;
-}) {
-  const [url, setUrl] = useState("");
-  const [slug, setSlug] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [advanced, setAdvanced] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const domain = domains.length === 1 ? domains[0].hostname : "*";
-  const host = domain === "*" ? location.host : domain;
-
-  useEffect(() => {
-    const focus = (e: KeyboardEvent) => {
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.target instanceof Element && e.target.closest("input, textarea, select, [role=dialog]")) return;
-      e.preventDefault();
-      input.current?.focus();
-    };
-    addEventListener("keydown", focus);
-    return () => removeEventListener("keydown", focus);
-  }, []);
-
-  function destination() {
-    const value = url.trim();
-    return value && !/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? `https://${value}` : value;
-  }
-
-  function created(link: LinkItem) {
-    setUrl("");
-    setSlug("");
-    setAdvanced(false);
-    onCreated(link);
-  }
-
-  async function shorten() {
-    setBusy(true);
-    try {
-      const link = await api<LinkItem>("/links", { body: { url: destination(), slug: slug.trim() || undefined, domain } });
-      created(link);
-      const copied = await copyText(link.short_url);
-      toast(`${copied ? "Copied" : "Created"} ${shortDisplay(link.short_url)}`);
-    } catch (e) {
-      toast(errorMessage(e), true);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <Panel label="Shorten" busy={busy} onSubmit={shorten}>
-        <label class="entry">
-          <input ref={input} required autoFocus inputMode="url" autoCapitalize="off" autocomplete="off" spellcheck={false}
-            placeholder="https://" aria-label="URL to shorten" aria-keyshortcuts="/" value={url} onInput={(e) => setUrl(e.currentTarget.value)} />
-        </label>
-        <label class="entry">
-          <span title={host}>{host}/</span>
-          <input placeholder="key" aria-label="Custom slug" title="Leave empty for a random key" autoCapitalize="off" spellcheck={false}
-            maxLength={100} autocomplete="off" value={slug} onInput={(e) => setSlug(e.currentTarget.value)} />
-        </label>
-      </Panel>
-      <div class="tools">
-        <button class="quiet" disabled={busy} onClick={() => setAdvanced(true)} title="More options">
-          <Icon name="sliders" size={15} /> Options
-        </button>
-        {children}
-      </div>
-      {advanced && (
-        <LinkForm initialUrl={destination()} initialSlug={slug} domains={domains} onClose={() => setAdvanced(false)} onSaved={created} />
-      )}
-    </>
-  );
-}
 
 interface LinkList { links: LinkItem[]; total: number; limit: number }
 interface Action { kind: "edit" | "qr" | "delete"; link: LinkItem }
@@ -154,22 +77,23 @@ export function LinksPage() {
 
   const closeAction = () => setAction(null);
   return (
-    <div class="dashboard">
-      <h1 class="sr-only">Shorten a URL</h1>
-      <Shortener domains={domains.data ?? []} onCreated={(link) => {
+    <Shortener
+      domains={domains.data ?? []}
+      domainError={domains.error}
+      onDomainSaved={domains.reload}
+      onCreated={(link) => {
         setRecent(link.id);
         resetFilters();
         list.reload();
         if (link.tags.length) tags.reload();
-      }}>
-        {(showFilters || filtered || Boolean(data?.total)) && (
-          <button class="quiet" aria-expanded={showFilters} aria-controls="link-filters" onClick={() => setShowFilters(!showFilters)}>
-            <Icon name="search" size={15} /> Search & filter
-            {data && <span class="count">{num(data.total)}</span>}
-          </button>
-        )}
-      </Shortener>
-      {domains.error && <p role="alert" class="error">{domains.error}</p>}
+      }}
+      filters={(showFilters || filtered || Boolean(data?.total)) && (
+        <button class="quiet" aria-expanded={showFilters} aria-controls="link-filters" onClick={() => setShowFilters(!showFilters)}>
+          <Icon name="search" size={15} /> Search & filter
+          {data && <span class="count">{num(data.total)}</span>}
+        </button>
+      )}
+    >
       <div class="histories">
         {showFilters && (
           <div class="filters" id="link-filters">
@@ -265,6 +189,6 @@ export function LinksPage() {
           }}
         />
       )}
-    </div>
+    </Shortener>
   );
 }

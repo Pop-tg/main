@@ -34,13 +34,14 @@ export function LinkForm(props: {
   domains: Domain[];
   initialUrl?: string;
   initialSlug?: string;
+  initialDomain?: string;
   onClose: () => void;
   onSaved: (l: LinkItem) => void;
 }) {
   const l = props.link;
   const [url, setUrl] = useState(l?.url ?? props.initialUrl ?? "");
   const [slug, setSlug] = useState(l?.slug ?? props.initialSlug ?? "");
-  const [domain, setDomain] = useState(l?.domain ?? (props.domains.length === 1 ? props.domains[0].hostname : "*"));
+  const [domain, setDomain] = useState(l?.domain ?? props.initialDomain ?? "*");
   const [title, setTitle] = useState(l?.title ?? "");
   const [tags, setTags] = useState(l?.tags.join(", ") ?? "");
   const [redirectType, setRedirectType] = useState(l?.redirect_type ?? 0);
