@@ -4,7 +4,11 @@ set -eu
 # Dex's mockCallback signs in anyone who can reach this dashboard.
 export BIND_ADDRESS=127.0.0.1 ADMIN_HOST=127.0.0.1 PORT=31846
 export PUBLIC_URL="http://$BIND_ADDRESS:$PORT"
-export DATABASE_PATH=data/mock.sqlite CF_API_TOKEN= CF_TARGET=
+export DATABASE_PATH=data/mock.sqlite
+# Never give a passwordless dashboard DNS access just because .env is present.
+if [ "${MOCK_CLOUDFLARE:-}" != 1 ]; then
+  export CF_API_TOKEN= CF_TARGET=
+fi
 export OIDC_ISSUER=http://127.0.0.1:31848/dex OIDC_CLIENT_ID=pop-dev
 export OIDC_ALLOWED_EMAILS=kilgore@kilgore.trout OIDC_ALLOWED_SUBJECTS=
 OIDC_CLIENT_SECRET=$(bun -e 'console.log(crypto.randomUUID())')

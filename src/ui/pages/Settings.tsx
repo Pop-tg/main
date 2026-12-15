@@ -34,7 +34,7 @@ function Cloudflare({ s, reload }: { s: Settings; reload: () => void }) {
       ) : (
         <p class="notice warn">
           DNS is manual. Set <code>CF_TARGET</code> to a DNS-only hostname pointing to your origin,
-          such as <code>origin.example.com</code>, and recreate the app container to enable automatic DNS with a token.
+          such as <code>origin.example.com</code>, then restart the server or recreate the container.
         </p>
       )}
       <p class="sub">
@@ -42,7 +42,7 @@ function Cloudflare({ s, reload }: { s: Settings; reload: () => void }) {
         Removing a token leaves existing DNS records in place.
       </p>
       {s.cloudflare === "secret" ? (
-        <p class="notice"><Icon name="check" size={14} /> Using <code>CF_API_TOKEN</code> from the container environment. It overrides any saved token.</p>
+        <p class="notice"><Icon name="check" size={14} /> Using <code>CF_API_TOKEN</code> from the environment. It overrides any saved token.</p>
       ) : s.cloudflare === "settings" ? (
         <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
           <span class="badge good"><Icon name="check" size={12} /> Token saved</span>
@@ -52,7 +52,7 @@ function Cloudflare({ s, reload }: { s: Settings; reload: () => void }) {
         <form class="stack" onSubmit={(e) => { e.preventDefault(); save(token.trim()); }}>
           <ol class="steps">
             <li><a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">Create a Cloudflare API token</a> with the permissions above.</li>
-            <li>Set <code>CF_API_TOKEN</code> in Docker or paste the token below to store it in SQLite. The dashboard won't show it again.</li>
+            <li>Set <code>CF_API_TOKEN</code> in <code>.env</code> or paste the token below to store it in SQLite. The dashboard won't show it again.</li>
           </ol>
           <div class="row" style="gap:8px">
             <input class="input" style="flex:1" type="password" autoComplete="off" required placeholder="Cloudflare API token" value={token} onInput={(e) => setToken(e.currentTarget.value)} />

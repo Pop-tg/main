@@ -33,7 +33,7 @@ settings.get("/settings", (c) => {
     not_found_url: getSetting(env, "not_found_url") ?? "",
     track_clicks: getSetting(env, "track_clicks") !== "0",
     click_retention_days: Number(env.CLICK_RETENTION_DAYS ?? 365),
-    cloudflare: env.CF_API_TOKEN ? "secret" : getSetting(env, "cf_api_token") ? "settings" : null,
+    cloudflare: env.CF_API_TOKEN?.trim() ? "secret" : getSetting(env, "cf_api_token") ? "settings" : null,
     cf_target: env.CF_TARGET || null,
   } satisfies Settings);
 });
@@ -46,6 +46,7 @@ settings.patch("/settings", async (c) => {
   if ("not_found_url" in body) update.not_found_url = optionalUrl(body.not_found_url, "Not-found URL");
   if ("track_clicks" in body) update.track_clicks = body.track_clicks ? "1" : "0";
   if ("cf_api_token" in body) {
+    if (c.env.CF_API_TOKEN?.trim()) throw new HttpError(409, "The Cloudflare token is managed by CF_API_TOKEN.");
     const token = String(body.cf_api_token ?? "").trim();
     if (token) await verifyToken(token);
     update.cf_api_token = token || null;

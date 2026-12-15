@@ -60,7 +60,16 @@ Only enable proxy headers if the proxy overwrites them and direct access is bloc
 
 For manual setup, point DNS at the server and configure HTTPS on the proxy. Add the hostname in **Domains**. Choose that hostname when creating a link or leave the link on any domain. Host-specific links take priority. Each domain can override the default root and not-found redirects.
 
-For automatic DNS, set `CF_TARGET` to a DNS-only origin hostname and provide a Cloudflare token with **Zone: Read** and **DNS: Edit** for the active zones. Set `CF_API_TOKEN` or save it in Settings (stored in SQLite, environment takes precedence). Cloudflare proxies the CNAME and provides edge TLS. Use Full (strict) with a valid origin certificate for each hostname. The app does not configure your reverse proxy.
+For automatic DNS, create a Cloudflare token with **Zone: Read** and **DNS: Edit** limited to the zones you manage. Set the token and a DNS-only origin hostname in `.env`:
+
+```dotenv
+CF_API_TOKEN=your-cloudflare-api-token
+CF_TARGET=origin.example.com
+```
+
+Run `docker compose up -d` or restart the Bun server. **Settings > Cloudflare** shows the token source, not its value. The environment token takes precedence and is not saved to SQLite. If you remove it, any token previously saved in Settings takes effect again.
+
+Cloudflare proxies the CNAME and provides edge TLS. Use Full (strict) with a valid origin certificate for each hostname. The app does not configure your reverse proxy.
 
 Existing records are not overwritten. Only matching CNAMEs marked by this installation can be removed automatically. Changing the target or disconnecting Cloudflare leaves records in place.
 
@@ -106,7 +115,8 @@ If the Docker build network cannot resolve the npm registry on Linux, add `--net
 
 Use Bun 1.4.5 and run `bun install --frozen-lockfile`.
 
-- **Mock OIDC:** With Docker running, use `bun run dev:mock`. Open [the local dashboard](http://127.0.0.1:31846/_/) and click the sign-in arrow. Dex on `127.0.0.1:31848` returns a fixed development identity without a password. Anyone with local access can sign in, so do not expose or tunnel these ports. The app uses `data/mock.sqlite` and disables Cloudflare automation. Ctrl+C stops both servers.
+- **Mock OIDC:** With Docker running, use `bun run dev:mock`. Open [the local dashboard](http://127.0.0.1:31846/_/) and click the sign-in arrow. Dex on `127.0.0.1:31848` returns a fixed development identity without a password. Anyone with local access can sign in, so do not expose or tunnel these ports. The app uses `data/mock.sqlite`. Ctrl+C stops both servers.
+- **Mock OIDC with Cloudflare:** DNS automation is off by default. To use the [Cloudflare variables](#domains) from `.env`, run `MOCK_CLOUDFLARE=1 bun run dev:mock`. Use a token scoped to a test zone. Adding and removing domains can change real DNS records.
 - **Your own OIDC provider:** Configure the [OIDC variables](#openid-connect) and run `bun run dev`. Local data defaults to `data/pop.sqlite`; override with `DATABASE_PATH`.
 
 Run `bun run typecheck`, `bun run test` and `bun run build` for checks and the production UI bundle.

@@ -50,6 +50,22 @@ test("admin host, write protection, token scope and revocation", async () => {
   expect((await api("/links", undefined, "GET", token)).status).toBe(401);
 });
 
+test("an environment-managed Cloudflare token stays private and protects the saved fallback", async () => {
+  env.DB.query("INSERT INTO settings (key, value) VALUES ('cf_api_token', ?)").run("saved-token");
+  env.CF_API_TOKEN = "environment-token";
+  env.CF_TARGET = "origin.pop.test";
+  const settings = await (await api("/settings")).json();
+  expect(settings).toMatchObject({ cloudflare: "secret", cf_target: "origin.pop.test" });
+  expect(JSON.stringify(settings)).not.toContain("environment-token");
+  expect(JSON.stringify(settings)).not.toContain("saved-token");
+  expect((await api("/settings", { cf_api_token: "" }, "PATCH")).status).toBe(409);
+
+  env.CF_API_TOKEN = "  ";
+  expect(await (await api("/settings")).json()).toMatchObject({ cloudflare: "settings" });
+  expect((await api("/settings", { cf_api_token: "" }, "PATCH")).status).toBe(200);
+  expect(await (await api("/settings")).json()).toMatchObject({ cloudflare: null });
+});
+
 test("domain overrides, global fallback, link updates and deletion", async () => {
   const domain = "go.example.com";
   const root = "https://target.example/home";
