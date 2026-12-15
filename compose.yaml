@@ -1,0 +1,28 @@
+services:
+  app:
+    image: ${POP_IMAGE:-ghcr.io/pop-tg/main:latest}
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-3000}:3000"
+    volumes:
+      - data:/data
+    environment:
+      ADMIN_HOST: ${ADMIN_HOST:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_ALLOWED_SUBJECTS: ${OIDC_ALLOWED_SUBJECTS:-}
+      OIDC_ALLOWED_EMAILS: ${OIDC_ALLOWED_EMAILS:-}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      CF_TARGET: ${CF_TARGET:-}
+      COUNTRY_HEADER: ${COUNTRY_HEADER:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      CLICK_RETENTION_DAYS: ${CLICK_RETENTION_DAYS:-365}
+    healthcheck:
+      test: ["CMD", "bun", "-e", "if (!(await fetch('http://127.0.0.1:3000/robots.txt')).ok) process.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+volumes:
+  data:
