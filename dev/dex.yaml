@@ -1,0 +1,18 @@
+issuer: "{{ .Env.OIDC_ISSUER }}"
+web:
+  http: 0.0.0.0:5556
+storage:
+  type: memory
+oauth2:
+  responseTypes: [code]
+  skipApprovalScreen: true
+connectors:
+  - type: mockCallback
+    id: mock
+    name: Local development
+staticClients:
+  - idEnv: OIDC_CLIENT_ID
+    name: pop.tg development
+    secretEnv: OIDC_CLIENT_SECRET
+    redirectURIs:
+      - "{{ .Env.PUBLIC_URL }}/_/api/auth/callback"

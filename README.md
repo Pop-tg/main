@@ -104,6 +104,11 @@ If the Docker build network cannot resolve the npm registry on Linux, add `--net
 
 ## Development
 
-Use Bun 1.4.5. Run `bun install --frozen-lockfile`, then `bun run dev`. Local data defaults to `data/pop.sqlite`; override with `DATABASE_PATH`. Run `bun run typecheck`, `bun run test` and `bun run build` for checks and the production UI bundle.
+Use Bun 1.4.5 and run `bun install --frozen-lockfile`.
+
+- **Mock OIDC:** With Docker running, use `bun run dev:mock`. Open [the local dashboard](http://127.0.0.1:31846/_/) and click the sign-in arrow. Dex on `127.0.0.1:31848` returns a fixed development identity without a password. Anyone with local access can sign in, so do not expose or tunnel these ports. The app uses `data/mock.sqlite` and disables Cloudflare automation. Ctrl+C stops both servers.
+- **Your own OIDC provider:** Configure the [OIDC variables](#openid-connect) and run `bun run dev`. Local data defaults to `data/pop.sqlite`; override with `DATABASE_PATH`.
+
+Run `bun run typecheck`, `bun run test` and `bun run build` for checks and the production UI bundle.
 
 Adapted from [Kurz](https://github.com/mddanishyusuf/kurz/tree/c3361c74b47fa9854b532660768f6108892f5121) under the [MIT license](LICENSE.kurz).
