@@ -93,10 +93,10 @@ export function ImportExport({ compact, onImported }: { compact?: boolean; onImp
       />
       <div class={compact ? "pill" : "row csv-buttons"}>
         <button type="button" class="btn" title="Import CSV" disabled={busy} onClick={() => fileInput.current?.click()}>
-          {compact ? "Load" : <><Icon name="upload" size={14} /> Import CSV</>}
+          <Icon name="upload" size={compact ? 15 : 14} /> {compact ? "Load" : "Import CSV"}
         </button>
         <a class="btn" title="Export all links as CSV" href="/_/api/links/export" download>
-          {compact ? "Dump" : <><Icon name="download" size={14} /> Export all links</>}
+          <Icon name="download" size={compact ? 15 : 14} /> {compact ? "Dump" : "Export all links"}
         </a>
       </div>
       {progress && (!compact || busy || progress.failed > 0) && (

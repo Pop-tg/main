@@ -161,16 +161,17 @@ label.entry:last-child:hover, label.entry:last-child:focus-within { box-shadow: 
 button.badge:hover { background: #cde6ff; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; font-size: .875rem; color: var(--muted); }
 .csv { margin-top: 2rem; }
-.pill { display: flex; width: min(100%, 16rem); margin-inline: auto; }
+.link-mode { margin-bottom: 2rem; }
+.pill { display: flex; width: min(100%, 18rem); margin-inline: auto; }
 .pill > .btn {
-  width: 50%; height: 2.5rem; border: 0; background: #f0f0f0; color: #161616; border-radius: 1.25rem 0 0 1.25rem;
-  font-size: 1rem; transition: background .3s, box-shadow .3s;
+  width: 50%; height: 2.5rem; padding-inline: .5rem; border: 0; border-radius: 1.25rem 0 0 1.25rem;
+  background: #f0f0f0; color: var(--muted); transition: background .3s, box-shadow .3s;
 }
 .pill > .btn:last-child { border-radius: 0 1.25rem 1.25rem 0; }
 .pill > .btn:hover { background: #fcfcfc; box-shadow: 0 0 2px rgb(0 0 0 / 20%); }
-.link-mode { margin-bottom: 2rem; width: min(100%, 18rem); }
-.link-mode > .btn { padding-inline: .5rem; font-size: .9375rem; color: var(--muted); }
-.link-mode > .btn[aria-pressed=true] { color: var(--link); background: white; box-shadow: var(--shadow); z-index: 1; }
+.pill > .btn:is([aria-pressed=true], :active, :focus-visible) {
+  color: var(--link); background: white; box-shadow: var(--shadow); z-index: 1;
+}
 .csv-buttons { flex-wrap: wrap; }
 .csv-progress { margin-top: 1rem; font-size: .875rem; overflow-wrap: anywhere; }
 .csv-progress details { margin-top: .5rem; }
